@@ -1,10 +1,6 @@
 import mongoose, { Mongoose as MongooseInstanceType } from "mongoose";
 
-const MONGODB_URI = "mongodb+srv://felipesantosmarcelino2004:QMZJ7lDRkDbVhkK4@cluster0.vvyiq.mongodb.net/";
-
-if (!MONGODB_URI) {
-  throw new Error("Por favor, defina a variável de ambiente MONGODB_URI em seu arquivo .env.local");
-}
+const MONGODB_URI = process.env.MONGODB_URI;
 
 /**
  * Armazenamento em cache global para a conexão/promessa do Mongoose.
@@ -40,6 +36,11 @@ cachedConnection = global.mongooseCache;
  * @returns {Promise<MongooseInstanceType>} Uma promessa que resolve para a instância do Mongoose conectada.
  */
 async function dbConnect(): Promise<MongooseInstanceType> {
+  // Checado aqui e não no topo para o build não quebrar sem a env.
+  if (!MONGODB_URI) {
+    throw new Error("Por favor, defina a variável de ambiente MONGODB_URI em seu arquivo .env.local");
+  }
+
   // Se já temos uma conexão em cache, retorna ela.
   if (cachedConnection.conn) {
     // console.log('MongoDB: Utilizando conexão em cache existente.');
